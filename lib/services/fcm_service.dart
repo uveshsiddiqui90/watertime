@@ -1,56 +1,3 @@
-// import 'dart:developer';
-// import 'package:firebase_core/firebase_core.dart';
-// import 'package:firebase_messaging/firebase_messaging.dart';
-// import 'package:watertime/services/notification_service.dart';
-
-// @pragma('vm:entry-point')
-// Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-//   await Firebase.initializeApp();
-//   print("📩 Background message: ${message.notification?.title}");
-// }
-
-
-// class FCMService {
-//   static final FirebaseMessaging _fcm = FirebaseMessaging.instance;
-
-//   /// Call this ONCE at app start
-//   static Future<void> init() async {
-//     // 🔐 Permission (Android 13+)
-//     await _fcm.requestPermission(
-//       alert: true,
-//       badge: true,
-//       sound: true,
-//     );
-
-//     // 📲 Token
-//     final token = await _fcm.getToken();
-//     log("🔥 FCM TOKEN: $token");
-
-//     // 🔄 Token refresh
-//     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-//       log("🔁 FCM Token refreshed: $newToken");
-//       // TODO: backend ko update bhejna
-//     });
-
-//     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-//   print("📲 Foreground message received");
-
-//   if (message.notification != null) {
-//     NotificationService.showInstantNotification(
-//       title: message.notification!.title ?? "Water Time",
-//       body: message.notification!.body ?? "Drink water 💧",
-//     );
-//   }
-// });
-//   }
-
-//   static Future<void> subscribeToAllUsers() async {
-//     await FirebaseMessaging.instance.subscribeToTopic('all_users');
-//     print("✅ Subscribed to all_users topic");
-//   }
-// }
-
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -59,7 +6,7 @@ import 'package:watertime/services/notification_service.dart';
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  print("📩 Background message: ${message.notification?.title}");
+  debugPrint("📩 Background message: ${message.notification?.title}");
 }
 
 
@@ -68,8 +15,15 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class FCMService {
   static final FirebaseMessaging _fcm = FirebaseMessaging.instance;
 
+  /// Ek hi process me sirf ek baar init (warna logout/login par `onMessage`
+  /// listeners duplicate ho jate hain aur notification do baar aati hai).
+  static bool _initialized = false;
+
   /// 🔥 CALL ONLY AFTER runApp()
   static Future<void> init() async {
+    if (_initialized) return;
+    _initialized = true;
+
     try {
       // 🔐 Permission
       await _fcm.requestPermission(

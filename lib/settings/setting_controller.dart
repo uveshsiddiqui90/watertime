@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/constants/waterprogress_indicator/waterprogress_controller.dart';
 import 'package:watertime/database/app_database.dart';
+import 'package:watertime/presentation/home/homecontroller.dart';
 
 class SettingController extends GetxController {
 
@@ -14,14 +15,16 @@ class SettingController extends GetxController {
   
   final RxInt userWeight= 70.obs; // Default age
   RxInt targetAmount = 0.obs;
-  var db = AppDatabase();
+
+  /// ⚠️ Live singleton — logout ke baad `AppDatabase.closeDb()` purani
+  /// connection band kar deta hai, isliye field me cache nahi karte.
+  AppDatabase get db => AppDatabase();
 
   WaterController waterController = Get.find<WaterController>();
 
   @override
   void onInit() {
     super.onInit();
-    print('onInit called in SettingController');
     getUserData();
     // Initialize settings or load from storage if needed
   }
@@ -35,7 +38,6 @@ class SettingController extends GetxController {
     //user.weight.toString() ?? '';
     userWeight.value = user.weight?.toInt() ?? 70; // Default weight if null
     userId.value = user.id; // Store the user ID for later updates
-    print("value of user gender ${user.gender}");
     if(user.gender == AppString.male)
     {
       selectedGender.value = AppString.male;
@@ -44,10 +46,6 @@ class SettingController extends GetxController {
       }
 
   }
-}
-
-void editUser() async {
- // final insertedId = await db.insertUser(name);
 }
 
 int calculateWaterTarget({required double weightInKg, required String gender}) 
@@ -72,6 +70,13 @@ void updateTagetAmount() {
 
  // waterController.updateConsumedAmount(0.0);
   waterController.updateTargetAmount(targetAmount.value.toDouble());
+
+  // ✅ Homecontroller ka target bhi sync karo.
+  // Warna HomeView ka postFrame purana target wapas set kar deta tha ->
+  // settings me naya weight change karne ke baad bhi goal purana hi dikhta tha.
+  if (Get.isRegistered<Homecontroller>()) {
+    Get.find<Homecontroller>().targetAmount.value = targetAmount.value;
+  }
   
   }
 

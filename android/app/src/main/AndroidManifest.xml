@@ -2,10 +2,27 @@
     xmlns:tools="http://schemas.android.com/tools">
 
   <!-- Permissions -->
+  <!-- INTERNET is required in RELEASE builds too (Firebase / FCM, crash logs).
+       Debug/Profile manifests add it automatically, release does NOT. -->
+  <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+
+  <!-- Android 12+ : reminders ko exact time par chalane ke liye.
+       User grant na kare to ReminderAlarmService inexact + allowWhileIdle
+       (+ wakeup) alarm par fall back karta hai (notification phir bhi aayegi,
+       thodi late ho sakti hai). -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+
+  <!-- Kill-state reminders: Doze / OEM (Xiaomi, Oppo, Vivo...) aggressive
+       battery savers background alarms ko delay / block karte hain.
+       Is permission se app battery-optimization exemption maang sakta hai
+       (ReminderAlarmService.requestIgnoreBatteryOptimizations()).
+       NOTE: Play policy ke hisaab se ye sirf core feature (reminders) ke liye. -->
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
 
   <!-- Remove AD_ID if added by any SDK -->
   <uses-permission
@@ -13,7 +30,7 @@
       tools:node="remove"/>
 
   <application
-      android:label="watertime"
+      android:label="Water Time"
       android:name="${applicationName}"
       android:icon="@mipmap/ic_launcher"
       android:allowBackup="false"
@@ -59,10 +76,12 @@
 
       <receiver
           android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
-          android:enabled="false"
+          android:enabled="true"
           android:exported="false">
           <intent-filter>
               <action android:name="android.intent.action.BOOT_COMPLETED"/>
+              <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+              <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
           </intent-filter>
       </receiver>
 
@@ -84,6 +103,24 @@
       <receiver
           android:name="com.dexterous.flutterlocalnotifications.FlutterLocalNotificationsReceiver"
           android:exported="true"/>
+
+      <!-- ⏰ Kill-state reminders ka safety net.
+           Android app UPDATE (naya APK install) par app ke saare AlarmManager
+           alarms cancel kar deta hai, aur android_alarm_manager_plus ka
+           RebootBroadcastReceiver sirf BOOT_COMPLETED handle karta hai.
+           Isliye update ke baad app dobara khulne tak reminders band reh jate
+           the. Ye receiver update / quick-boot par plugin ke persist kiye hue
+           alarms dobara arm karta hai (Dart engine ki zaroorat nahi). -->
+      <receiver
+          android:name=".PackageReplacedReceiver"
+          android:enabled="true"
+          android:exported="true">
+          <intent-filter>
+              <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+              <action android:name="android.intent.action.BOOT_COMPLETED"/>
+              <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+          </intent-filter>
+      </receiver>
 
       <service
           android:name="dev.fluttercommunity.plus.androidalarmmanager.AlarmService"

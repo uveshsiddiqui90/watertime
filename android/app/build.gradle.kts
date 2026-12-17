@@ -12,7 +12,8 @@ if (keystorePropertiesFile.exists()) {
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    // Flutter's Kotlin plugin (version comes from settings.gradle.kts -> 2.1.0)
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
@@ -20,7 +21,7 @@ plugins {
 
 android {
     namespace = "com.uveshapps.watertime"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     signingConfigs {
@@ -43,12 +44,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.uveshapps.watertime"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 23
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
@@ -56,10 +54,11 @@ android {
 
     buildTypes {
         release {
+            // R8/minify band hai: plugins (FCM, local notifications, alarm
+            // manager) bina extra keep-rules ke crash kar sakte hain.
             isMinifyEnabled = false
             isShrinkResources = false
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Release build keystore se sign hota hai (android/key.properties).
             signingConfig = signingConfigs.getByName("release")
             
            
@@ -75,7 +74,8 @@ flutter {
     source = "../.."
 }
 dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
+    // kotlin-stdlib is provided by the Kotlin Gradle plugin (2.1.0).
+    // Pinning 1.9.22 here caused a Kotlin version mismatch.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.multidex:multidex:2.0.1")
     implementation(platform("com.google.firebase:firebase-bom:34.8.0"))

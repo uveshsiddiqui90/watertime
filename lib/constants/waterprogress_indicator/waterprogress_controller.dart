@@ -27,8 +27,10 @@ class WaterController extends GetxController
   }
 
   // Percentage of water consumed (0.0 to 1.0)
-  double get percentage =>
-      (consumedAmount.value / targetAmount.value).clamp(0.0, 1.0);
+  // targetAmount 0 ho to division se NaN aata tha (circular progress bar NaN crash karta hai)
+  double get percentage => targetAmount.value <= 0
+      ? 0.0
+      : (consumedAmount.value / targetAmount.value).clamp(0.0, 1.0);
 
   // Update consumed amount
   void updateConsumedAmount(double amount) {

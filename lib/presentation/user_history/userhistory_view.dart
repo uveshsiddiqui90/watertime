@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-import 'package:get/get.dart';
+import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/database/app_database.dart';
 
 
@@ -22,7 +22,7 @@ class UserhistoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Last 7 Days History")),
+      appBar: AppBar(title: const Text(AppString.historyTitle)),
       body: FutureBuilder(
         future: db.getLatestUser(),
         builder: (context, snapshot) {
@@ -33,7 +33,7 @@ class UserhistoryView extends StatelessWidget {
            List<dynamic> history = jsonDecode(user.historyJson ?? '[]');
           
           if (history.isEmpty) {
-            return const Center(child: Text("No history found"));
+            return const Center(child: Text(AppString.noHistoryFound));
           }
 
           return Padding(
@@ -43,7 +43,7 @@ class UserhistoryView extends StatelessWidget {
               itemBuilder: (context, index) {
                 final item = history[index];
                 final date = DateTime.parse(item["date"]);
-                final amount = item["consumedAmount"];
+                final num amount = (item["consumedAmount"] as num?) ?? 0;
                
             
                 return Card(
@@ -57,7 +57,8 @@ class UserhistoryView extends StatelessWidget {
                       child: Text(getDayName(date)),
                     ),
                     title: Text(getFormattedDate(date)),
-                    trailing: Text("${amount % 1 == 0 ? amount.toInt() : amount} ml"),
+                    trailing: Text(AppString.milliliters(
+                        amount % 1 == 0 ? amount.toInt() : amount)),
                   ),
                 );
               },

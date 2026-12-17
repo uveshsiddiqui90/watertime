@@ -3,13 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/constants/widgets.dart';
-import 'package:watertime/database/app_database.dart';
 import 'boarding_controller.dart';
 
 class BoardingView extends GetView<BoardingController> 
 { 
   BoardingView({super.key});
-  final BoardingController boardingController = Get.put(BoardingController(Get.find<AppDatabase>()));
+  final BoardingController boardingController = Get.put(BoardingController());
 
   @override
   Widget build(BuildContext context) 
@@ -59,7 +58,7 @@ Widget mainView(BoardingController controller) {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  AppString.sipBysipReachyourDailyGoal,
+                  AppString.sipBySipReachYourDailyGoal,
                   style: TextStyle(
                     fontSize: 18.sp,
                     color: Colors.indigo,
@@ -105,7 +104,7 @@ Widget mainView(BoardingController controller) {
               borderRadius: BorderRadius.circular(12.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.indigo.withOpacity(0.1),
+                  color: Colors.indigo.withValues(alpha: 0.1),
                   blurRadius: 10.r,
                   offset: const Offset(0, 4),
                 ),
@@ -116,10 +115,10 @@ Widget mainView(BoardingController controller) {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: Colors.white,
-                hintText: AppString.entername
+                hintText: AppString.enterName
                 ,
                 hintStyle: TextStyle(
-                  color: Colors.indigo.withOpacity(0.6),
+                  color: Colors.indigo.withValues(alpha: 0.6),
                   fontSize: 16.sp,
                 ),
                 prefixIcon:  Icon(Icons.person_outline, color: Colors.indigo),

@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -88,7 +87,7 @@ class _WavePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = controller.getWavePath(size, waveValue);
     final paint = Paint()
-      ..color = Colors.blueAccent.withOpacity(0.6)
+      ..color = Colors.blueAccent.withValues(alpha: 0.6)
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(path, paint);

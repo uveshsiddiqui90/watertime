@@ -1,70 +1,46 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/constants/pref_helper.dart';
 import 'package:watertime/database/app_database.dart';
 import 'package:watertime/presentation/routes/app_pages.dart';
 
-class BoardingController extends GetxController{
-  
-  
-  var db = AppDatabase();
+class BoardingController extends GetxController {
+  /// ⚠️ Hamesha **live** singleton (`AppDatabase()`), field me cache nahi.
+  /// Logout (`deleteDbFile`) purani connection close kar deta hai; cached
+  /// instance "closed" reh jata tha aur "Get Started" par `insertUser` throw
+  /// kar ke chup-chaap fail ho jata tha (app kill karne par hi chalta tha).
+  AppDatabase get db => AppDatabase();
+
   Rx<TextEditingController> nameController = TextEditingController().obs;
-  
-  
 
-  // Observable name
-  var userName = ''.obs;
+  Future<void> saveUserAndNavigate() async {
+    final name = nameController.value.text.trim();
 
-  BoardingController(this.db);
+    if (name.isEmpty) {
+      Get.snackbar(AppString.error, AppString.nameCannotBeEmpty);
+      return;
+    }
 
- 
+    try {
+      final insertedId = await db.insertUser(name);
 
-Future<void> saveUserAndNavigate() async {
-  final name = nameController.value.text.trim();
-
-
-  if (name.isEmpty) {
-    Get.snackbar('Error', 'Name cannot be empty');
-    return;
-  }
-  print("value of name is: $name");
-  final insertedId = await db.insertUser(name);
-  
-  if (insertedId > 0) 
-  {
-    db.getLatestUser().then((user) {
-      if (user != null) {
-        print('Latest user loaded gender: ${(user.gender)}))');
-        print('Latest user loaded name: ${(user.name)}))');
-        print('Latest user loaded weight: ${(user.weight)}))');
-        }});
-     await PrefHelper.saveStep(2);  // ✅ Save current progress
-    // ✅ User saved successfully
-    Get.offAllNamed(AppRoutes.GENDERSELECTION);
-   // loadLatestUser();
-    nameController.value.clear(); // Clear the text field.....
-  } else 
-  {
-    Get.snackbar('Error', 'Failed to save user');
-  }
-}
-
-
- // Call this to load latest user
-  Future<void> loadLatestUser() async {
-    final user = await db.getLatestUser();
-    if (user != null) {
-      userName.value = user.name??'';
-    
-      print('Latest user loaded: ${userName.value}');
-    } else {
-      userName.value = 'No user found';
+      if (insertedId > 0) {
+        await PrefHelper.saveStep(2); // ✅ Save current progress
+        // ✅ User saved successfully
+        Get.offAllNamed(AppRoutes.genderSelection);
+        nameController.value.clear(); // Clear the text field.....
+      } else {
+        Get.snackbar(AppString.error, AppString.failedToSaveUser);
+      }
+    } catch (e) {
+      // DB error chup-chaap mar na jaye — warna button "dead" lagta hai.
+      debugPrint('❌ saveUserAndNavigate failed: $e');
+      Get.snackbar(AppString.error, AppString.failedToSaveUser);
     }
   }
-  
-  
-  // Controller logic goes here
 
+  // Controller logic goes here
 
   @override
   void onClose() {

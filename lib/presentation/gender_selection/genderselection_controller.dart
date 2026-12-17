@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/constants/pref_helper.dart';
 import 'package:watertime/database/app_database.dart';
 import '../routes/app_pages.dart';
@@ -8,33 +10,36 @@ class GenderselectionController extends GetxController {
   RxBool isMaleSelected = false.obs;
   RxBool isFemaleSelected = false.obs;
   RxString genderSelection = ''.obs;
-  var db = AppDatabase();
+
+  /// ⚠️ Live singleton — logout ke baad `AppDatabase.closeDb()` purani
+  /// connection band kar deta hai, isliye field me cache nahi karte.
+  AppDatabase get db => AppDatabase();
+
   RxString userName = ''.obs;
 
 
 Future<void> saveGenderAndNavigate() async {
   
    if (genderSelection.isEmpty) {
-    Get.snackbar('Error', 'Please select your Gender');
+    Get.snackbar(AppString.error, AppString.pleaseSelectGender);
     return;
   }
-  final insertedId = await db.insertUser(userName.value,gender:genderSelection.value, );
-print("ENter 1");
-  if (insertedId > 0) 
-  {
-     await PrefHelper.saveStep(3);
-    Get.offAllNamed(AppRoutes.WEIGHT); 
-    db.getLatestUser().then((user) {
-      if (user != null) {
-        print('Latest user loaded gender: ${(user.gender)}))');
-        print('Latest user loaded name: ${(user.name)}))');
-        print('Latest user loaded weight: ${(user.weight)}))');
-        }});
+
+  try {
+    final insertedId = await db.insertUser(userName.value, gender: genderSelection.value);
+    if (insertedId > 0) 
+    {
+      await PrefHelper.saveStep(3);
+      Get.offAllNamed(AppRoutes.weight); 
     }
-    
-   else 
-  {
-    Get.snackbar('Error', 'Failed to save user');
+    else 
+    {
+      Get.snackbar(AppString.error, AppString.failedToSaveUser);
+    }
+  } catch (e) {
+    // DB error chup-chaap na mare (button "dead" lagta tha).
+    debugPrint('❌ saveGenderAndNavigate failed: $e');
+    Get.snackbar(AppString.error, AppString.failedToSaveUser);
   }
 }
 
@@ -47,14 +52,9 @@ print("ENter 1");
     super.onInit();
     db.getLatestUser().then((user) {
       if (user != null) {
-        print('Latest user loaded gender: ${(user.gender)}))');
-        print('Latest user loaded name: ${(user.name)}))');
-        print('Latest user loaded weight: ${(user.weight)}))');
-         userName.value = user.name??'';
-        }
-        
-        });
-        print("value of userName is: ${userName.value}");
+        userName.value = user.name ?? '';
+      }
+    });
        
     }
     

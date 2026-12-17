@@ -16,11 +16,9 @@ final ThemeData waterTheme = ThemeData(
     seedColor: Color(0xFF0288D1), // Base blue
     primary: Color(0xFF0288D1),
     secondary: Color(0xFF26C6DA), // Teal accent
-    background: Colors.white,
     surface: Colors.white,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
-    onBackground: Colors.black,
     onSurface: Colors.black,
   ),
   textTheme: TextTheme(

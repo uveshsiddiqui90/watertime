@@ -11,7 +11,21 @@ part 'app_database.g.dart';
 
 @DriftDatabase(tables: [Users, Reminders])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase._internal() : super(_openConnection());
+
+  /// ✅ SINGLE shared connection.
+  /// Pehle har controller/view `AppDatabase()` bana raha tha (18 instances),
+  /// jisse kai sqlite connections khulte the aur delete/logout par DB file lock reh jati thi.
+  static AppDatabase? _instance;
+  factory AppDatabase() => _instance ??= AppDatabase._internal();
+
+  /// DB band karo aur singleton reset karo (logout / deleteDbFile ke liye).
+  static Future<void> closeDb() async {
+    try {
+      await _instance?.close();
+    } catch (_) {}
+    _instance = null;
+  }
 
   @override
   int get schemaVersion => 15;
@@ -24,35 +38,11 @@ class AppDatabase extends _$AppDatabase {
       name: Value(name),
       gender: Value(gender),
       weight: Value(weight),
-      consumedAmount: Value(0.0),
+      consumedAmount: Value(consumedAmount),
     ),
   );
 }
 
-
-Future<void> updateUserWeight(int id, double weight) async {
-    await (update(users)..where((u) => u.id.equals(id)))
-      .write(UsersCompanion(weight: Value(weight)));
-  }
-
-
-// Get users by weight range
-Future<List<User>> getUsersByWeightRange(double min, double max) {
-  return (select(users)
-    ..where((u) => u.weight.isBetweenValues(min, max)))
-    .get();
-}
-
-  // Update multiple fields
-  // Future<void> updateUser(int id, {String? name, String? gender, double? weight}) async {
-  //   await (update(users)..where((u) => u.id.equals(id))).write(
-  //     UsersCompanion(
-  //       name: Value(name??''),
-  //       gender: Value(gender),
-  //       weight: Value(weight),
-  //     ),
-  //   );
-  // }
 
 Future<void> updateUserData(int id,
     {String? name,
@@ -77,7 +67,7 @@ Future<void> updateConsumedAmount(double amount, {bool reset = false}) async {
   if (user != null) {
     await (update(users)..where((u) => u.id.equals(user.id)))
         .write(UsersCompanion(
-          consumedAmount: Value(reset ? amount : (user.consumedAmount ?? 0) + amount),
+          consumedAmount: Value(reset ? amount : user.consumedAmount + amount),
         ));
   }
 }
@@ -85,9 +75,6 @@ Future<void> updateConsumedAmount(double amount, {bool reset = false}) async {
 
 
 
-  Future<List<User>> getAllUsers() => select(users).get();
-
-// app_database.dart me function add karo
 Future<User?> getLatestUser() async {
   return (select(users)
           ..orderBy([(u) => OrderingTerm.desc(u.id)])
@@ -95,21 +82,8 @@ Future<User?> getLatestUser() async {
       .getSingleOrNull();
 }
 
-// Add a reminder
-Future<int> insertReminder(RemindersCompanion reminder) {
-  return into(reminders).insert(reminder);
-}
-
-// Get reminders for user
-Future<List<Reminder>> getRemindersForUser(int userId) 
-{
-  return (select(reminders)..where((r) => r.userId.equals(userId))).get();
-}
-
 // Delete
 Future<void> deleteReminder(int id) {
-  print("Value of id to delete: $id");
-  print("Deleting reminder with ID: ${reminders.id} from DB");
   return (delete(reminders)..where((r) => r.id.equals(id))).go();
 }
 
@@ -152,19 +126,6 @@ Future<void> addDailyHistory(double consumed, {DateTime? forDate}) async {
   );
 }
 
-
-Future<List<Map<String, dynamic>>> getLast7DaysHistory() async {
-  final user = await getLatestUser();
-  if (user == null) return [];
-
-  final history = List<Map<String, dynamic>>.from(
-    jsonDecode(user.historyJson ?? '[]'),
-  );
-
-  return history;
-}
-
-
 @override
 MigrationStrategy get migration => MigrationStrategy(
   onCreate: (m) async {
@@ -173,8 +134,10 @@ MigrationStrategy get migration => MigrationStrategy(
     await customStatement("UPDATE users SET history_json = '[]'");
   },
   onUpgrade: (m, from, to) async {
+    // ⚠️ Earlier this also ran `UPDATE users SET history_json = '[]'`
+    //    which WIPED the user's 7-day history on every schema upgrade.
+    //    Only create missing tables; never destroy data.
     await m.createAll();
-    await customStatement("UPDATE users SET history_json = '[]'");
   },
 );
 

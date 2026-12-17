@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:numberpicker/numberpicker.dart';
 import 'package:watertime/constants/app_color.dart';
+import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/presentation/weight_measure/weight_controller.dart';
 import 'package:watertime/settings/setting_controller.dart';
 import 'package:wave/config.dart';
@@ -12,7 +13,7 @@ class WeightInput extends StatefulWidget {
   const WeightInput({super.key});
 
   @override
-  _WeightInputState createState() => _WeightInputState();
+  State<WeightInput> createState() => _WeightInputState();
 }
 
 class _WeightInputState extends State<WeightInput> {
@@ -52,7 +53,7 @@ WeightController weightController = Get.put(WeightController());
                 ),
               ),
               SizedBox(height: 10),
-              Text('$weight kg',
+              Text(AppString.weightKg(weight),
                 style: TextStyle(fontSize: 30,color: AppColor.textColor,fontWeight: FontWeight.bold),),
             ],
           ),
@@ -72,7 +73,7 @@ class WeightPickerDialog extends StatefulWidget
   const WeightPickerDialog({super.key, this.initialWeight}); 
 
   @override
-  _WeightPickerDialogState createState() => _WeightPickerDialogState();
+  State<WeightPickerDialog> createState() => _WeightPickerDialogState();
 }
 
 class _WeightPickerDialogState extends State<WeightPickerDialog> 
@@ -91,9 +92,8 @@ class _WeightPickerDialogState extends State<WeightPickerDialog>
   
   @override
   Widget build(BuildContext context) {
-    print( "Current weight: $_currentWeight");
     return AlertDialog(
-      title: Text("Select Your Weight (kg)"),
+      title: Text(AppString.selectYourWeightKg),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -109,7 +109,7 @@ class _WeightPickerDialogState extends State<WeightPickerDialog>
             onChanged: (value) => setState(() => _currentWeight = value),
           ),
           SizedBox(height: 10),
-          Text("Selected: $_currentWeight kg", style: TextStyle(fontSize: 16)),
+          Text(AppString.selectedWeightKg(_currentWeight), style: TextStyle(fontSize: 16)),
         ],
       ),
        actions: [
@@ -119,7 +119,7 @@ class _WeightPickerDialogState extends State<WeightPickerDialog>
         children: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text("Cancel"),
+            child: Text(AppString.cancel),
           ),
           SizedBox(width: 16),
           ElevatedButton(
@@ -127,7 +127,7 @@ class _WeightPickerDialogState extends State<WeightPickerDialog>
               settingController.weightTxt.value.text = _currentWeight.toString();
               Navigator.pop(context);
             },
-            child: Text("Done"),
+            child: Text(AppString.done),
           ),
         ],
        ))]);

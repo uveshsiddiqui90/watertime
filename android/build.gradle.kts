@@ -28,13 +28,7 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.android.tools.build:gradle:8.2.0")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22")
-    }
-}
+// NOTE: Do not add a legacy `buildscript` classpath here.
+// Plugin versions (AGP 8.7.3, Kotlin 2.1.0) are managed in settings.gradle.kts.
+// Adding com.android.tools.build:gradle:8.2.0 here overrides AGP 8.7.3 and
+// breaks compileSdk 36 / Firebase.

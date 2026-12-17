@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:watertime/constants/app_image.dart';
+import 'package:watertime/constants/app_string.dart';
 import 'package:watertime/presentation/activity/activity_controller.dart';
 
 // ignore: must_be_immutable
@@ -16,7 +18,7 @@ class ActivityView extends GetView<ActivityController> {
         height: double.infinity,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/bgimg.jpg'),
+            image: AssetImage(AppImage.background),
             fit: BoxFit.cover,
           ),
         ),
@@ -25,7 +27,7 @@ class ActivityView extends GetView<ActivityController> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Activity Screen',
+                AppString.activityScreen,
                 style: TextStyle(
                   fontSize: 24,
                   color: Colors.blueAccent,
@@ -46,7 +48,7 @@ class ActivityView extends GetView<ActivityController> {
                   ),
                   child: Center(
                     child: Text(
-                      'Nextt',
+                      AppString.next,
                       style: TextStyle(
                         color: Colors.blueAccent,
                         fontWeight: FontWeight.bold,

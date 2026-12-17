@@ -155,7 +155,7 @@ class GenderselectionView extends GetView<GenderselectionController> {
             ),
             child: Center(
               child: Text(
-                'Next',
+                AppString.next,
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

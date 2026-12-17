@@ -3,35 +3,17 @@ import 'package:watertime/database/app_database.dart';
 import 'package:watertime/presentation/routes/app_pages.dart';
 
 class ActivityController extends GetxController {
-  // Add your controller logic here
-  // For example, you can define variables, methods, and lifecycle methods
- var db = AppDatabase();
- final Map<String, dynamic> args = Get.arguments;
+  /// ⚠️ Live singleton — logout ke baad `AppDatabase.closeDb()` purani
+  /// connection band kar deta hai, isliye field me cache nahi karte.
+  AppDatabase get db => AppDatabase();
 
-
+  /// Activity screen ke baad user ko Home par bhejta hai.
   void navigateToHomeView() {
-       Get.offAllNamed(AppRoutes.HOME); 
- }
-
- getUser(){
-   db.getLatestUser().then((user) {
-      if (user != null) {
-        print('Latest user loaded gender: ${(user.gender)}))');
-        print('Latest user loaded name: ${(user.name)}))');
-        print('Latest user loaded weight: ${(user.weight)}))');
-        }});
- }
-  @override
-  void onInit() {
-    super.onInit();
-    print("value of initialWaterGoal is: ${args['initialWaterGoal']}");
-    // Initialization logic here
+    Get.offAllNamed(AppRoutes.home);
   }
 
-
-  @override
-  void onClose() {
-    // Cleanup logic here
-    super.onClose();
+  /// Latest user DB se load karta hai (onboarding ke baad Activity screen par).
+  Future<void> getUser() async {
+    await db.getLatestUser();
   }
 }
